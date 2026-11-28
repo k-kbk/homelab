@@ -1,5 +1,5 @@
 ---
-- name: Configure Caddy Reverse Proxy
+- name: Configure Caddy reverse proxy
   hosts: proxy
   become: true
 
