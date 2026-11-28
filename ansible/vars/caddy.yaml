@@ -1,0 +1,7 @@
+---
+caddy_proxy_targets:
+  - pve1
+  - pve2
+
+caddy_proxmox_ca_src: /etc/pki/tls/certs/proxmox-ca.pem
+

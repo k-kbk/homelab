@@ -1,0 +1,101 @@
+---
+- name: Configure Caddy Reverse Proxy
+  hosts: proxy
+  become: true
+
+  vars_files:
+    - ../vars/blocky.yaml
+    - ../vars/caddy.yaml
+    - ../vars/vault.yaml
+
+  tasks:
+    - name: Install the DNF COPR plugin
+      ansible.builtin.dnf:
+        name: dnf-plugins-core
+        state: present
+
+    - name: Enable the Caddy COPR repository
+      ansible.builtin.command:
+        argv:
+          - dnf
+          - -y
+          - copr
+          - enable
+          - '@caddy/caddy'
+        creates: '/etc/yum.repos.d/_copr:copr.fedorainfracloud.org:group_caddy:caddy.repo'
+
+    - name: Install Caddy and OpenSSL
+      ansible.builtin.dnf:
+        name:
+          - caddy
+          - openssl
+        state: present
+
+    - name: Install the Proxmox CA bundle
+      ansible.builtin.copy:
+        src: "{{ caddy_proxmox_ca_src }}"
+        dest: /etc/caddy/proxmox-ca.pem
+        owner: root
+        group: root
+        mode: '0644'
+        validate: /usr/bin/openssl crl2pkcs7 -nocrl -certfile %s -out /dev/null
+      notify: Reload Caddy
+
+    - name: Configure Caddy
+      ansible.builtin.template:
+        src: ../templates/Caddyfile.j2
+        dest: /etc/caddy/Caddyfile
+        owner: root
+        group: root
+        mode: '0644'
+        validate: >-
+          /usr/bin/caddy validate --adapter caddyfile --config %s
+          --envfile /etc/caddy/cloudflare.env
+      notify: Reload Caddy
+
+    - name: Create the Caddy systemd drop-in directory
+      ansible.builtin.file:
+        path: /etc/systemd/system/caddy.service.d
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Configure the Caddy service environment
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/caddy.service.d/90-cloudflare.conf
+        content: |
+          [Service]
+          EnvironmentFile=/etc/caddy/cloudflare.env
+          ExecStart=
+          ExecStart=/usr/bin/caddy run --config /etc/caddy/Caddyfile
+        owner: root
+        group: root
+        mode: '0644'
+      register: caddy_service_override
+
+    - name: Enable and start Caddy
+      ansible.builtin.systemd_service:
+        name: caddy
+        daemon_reload: true
+        enabled: true
+        state: "{{ 'restarted' if caddy_service_override.changed else 'started' }}"
+
+    - name: Allow HTTP and HTTPS for Caddy
+      ansible.posix.firewalld:
+        zone: public
+        service: "{{ item }}"
+        state: enabled
+        immediate: true
+        permanent: true
+      loop:
+        - http
+        - https
+
+  handlers:
+    - name: Reload Caddy
+      ansible.builtin.systemd_service:
+        name: caddy
+        state: reloaded
+      when: not caddy_service_override.changed
+

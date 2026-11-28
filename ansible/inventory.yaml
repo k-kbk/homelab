@@ -1,6 +1,10 @@
 ---
 all:
   children:
+    proxy:
+      hosts:
+        ops:
+          ansible_host: "{{ ip['ops'] }}"    
     dns:
       hosts:
         dns-01:
