@@ -1,0 +1,50 @@
+---
+helm_version: v4.3.2
+cilium_version: 1.20.5
+gateway_api_version: v1.6.3
+argocd_version: v3.6.4
+
+helm_install_dir: "{{ lookup('ansible.builtin.env', 'HOME') }}/.local/bin"
+bootstrap_cache_dir: "{{ lookup('ansible.builtin.env', 'HOME') }}/.cache/homelab"
+
+cilium_values:
+  kubeProxyReplacement: true
+  rollOutCiliumPods: true
+
+  k8sServiceHost: "{{ k3s_api_host }}"
+  k8sServicePort: "{{ k3s_api_port | string }}"
+
+  ipam:
+    mode: kubernetes
+
+  routingMode: tunnel
+  tunnelProtocol: vxlan
+
+  operator:
+    replicas: 1
+
+  gatewayAPI:
+    enabled: true
+
+  envoy:
+    enabled: true
+
+  l2announcements:
+    enabled: false
+
+  bgpControlPlane:
+    enabled: false
+
+  defaultLBServiceIPAM: none
+
+  hubble:
+    enabled: true
+    relay:
+      enabled: true
+    ui:
+      enabled: true
+
+  bpf:
+    masquerade: true
+    hostLegacyRouting: false
+

@@ -1,0 +1,176 @@
+---
+- name: Prepare K3s nodes
+  hosts: k3s
+  become: true
+
+  vars_files:
+    - ../../vars/k3s/provision.yaml
+    - ../../vars/vault.yaml
+
+  tasks:
+    - name: Install required packages
+      ansible.builtin.dnf:
+        name:
+          - curl
+          - ca-certificates
+          - iptables
+          - "kernel-modules-extra-{{ ansible_facts.kernel }}"
+          - container-selinux
+        state: present
+
+    - name: Disable persistent swap
+      ansible.builtin.replace:
+        path: /etc/fstab
+        regexp: '^([ \t]*[^# \t\n]\S*[ \t]+\S+[ \t]+swap[ \t]+.*)$'
+        replace: '# \1'
+      notify: Reload systemd
+
+    - name: Disable active swap
+      ansible.builtin.command:
+        cmd: swapoff -a
+      when: ansible_facts.swaptotal_mb | int > 0
+      changed_when: true
+
+    - name: Enable IPv4 forwarding
+      ansible.posix.sysctl:
+        name: net.ipv4.ip_forward
+        value: "1"
+        sysctl_file: /etc/sysctl.d/99-kubernetes.conf
+        sysctl_set: true
+        state: present
+        reload: true
+
+    - name: Gather service facts
+      ansible.builtin.service_facts:
+
+    - name: Disable firewalld
+      ansible.builtin.systemd_service:
+        name: firewalld
+        state: stopped
+        enabled: false
+      when:
+        - k3s_disable_firewalld | bool
+        - "'firewalld.service' in ansible_facts.services"
+
+    - name: Create K3s directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      loop:
+        - "{{ k3s_config_dir }}"
+        - /usr/local/src
+
+    - name: Download K3s installer
+      ansible.builtin.get_url:
+        url: "{{ k3s_install_url }}"
+        dest: /usr/local/src/install-k3s.sh
+        owner: root
+        group: root
+        mode: "0755"
+
+  handlers:
+    - name: Reload systemd
+      ansible.builtin.systemd_service:
+        daemon_reload: true
+
+
+- name: Configure K3s server
+  hosts: k3s_server
+  become: true
+
+  vars_files:
+    - ../../vars/k3s/provision.yaml
+    - ../../vars/vault.yaml
+
+  tasks:
+    - name: Configure K3s server
+      ansible.builtin.template:
+        src: ../../templates/k3s-server.yaml.j2
+        dest: "{{ k3s_config_dir }}/config.yaml"
+        owner: root
+        group: root
+        mode: "0600"
+      register: k3s_server_config
+
+    - name: Install K3s server
+      ansible.builtin.command:
+        cmd: /usr/local/src/install-k3s.sh
+        creates: /etc/systemd/system/k3s.service
+      environment:
+        INSTALL_K3S_VERSION: "{{ k3s_version }}"
+        INSTALL_K3S_EXEC: server
+        INSTALL_K3S_SKIP_START: "true"
+      register: k3s_server_install
+
+    - name: Enable and start K3s server
+      ansible.builtin.systemd_service:
+        name: k3s
+        enabled: true
+        daemon_reload: true
+        state: >-
+          {{ 'restarted'
+             if k3s_server_config.changed
+             and not k3s_server_install.changed
+             else 'started' }}
+
+    - name: Wait for K3s API port
+      ansible.builtin.wait_for:
+        host: "{{ k3s_api_host }}"
+        port: "{{ k3s_api_port }}"
+        timeout: 300
+
+    - name: Wait for K3s agent token
+      ansible.builtin.wait_for:
+        path: /var/lib/rancher/k3s/server/agent-token
+        timeout: 120
+
+    - name: Read K3s agent token
+      ansible.builtin.slurp:
+        src: /var/lib/rancher/k3s/server/agent-token
+      register: k3s_agent_token
+      no_log: true
+
+
+- name: Configure K3s agents
+  hosts: k3s_agent
+  become: true
+
+  vars_files:
+    - ../../vars/k3s/provision.yaml
+    - ../../vars/vault.yaml
+
+  tasks:
+    - name: Configure K3s agent
+      ansible.builtin.template:
+        src: ../../templates/k3s-agent.yaml.j2
+        dest: "{{ k3s_config_dir }}/config.yaml"
+        owner: root
+        group: root
+        mode: "0600"
+      register: k3s_agent_config
+      no_log: true
+
+    - name: Install K3s agent
+      ansible.builtin.command:
+        cmd: /usr/local/src/install-k3s.sh
+        creates: /etc/systemd/system/k3s-agent.service
+      environment:
+        INSTALL_K3S_VERSION: "{{ k3s_version }}"
+        INSTALL_K3S_EXEC: agent
+        INSTALL_K3S_SKIP_START: "true"
+      register: k3s_agent_install
+
+    - name: Enable and start K3s agent
+      ansible.builtin.systemd_service:
+        name: k3s-agent
+        enabled: true
+        daemon_reload: true
+        state: >-
+          {{ 'restarted'
+             if k3s_agent_config.changed
+             and not k3s_agent_install.changed
+             else 'started' }}
+
