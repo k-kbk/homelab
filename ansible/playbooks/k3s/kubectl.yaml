@@ -1,0 +1,41 @@
+---
+- name: Configure kubectl
+  hosts: localhost
+  connection: local
+  become: false
+
+  vars_files:
+    - ../../vars/k3s/provision.yaml
+    - ../../vars/vault.yaml
+
+  vars:
+    kubectl_minor_version: "{{ k3s_version.split('.')[:2] | join('.') }}"
+    kubectl_repo_url: "https://pkgs.k8s.io/core:/stable:/{{ kubectl_minor_version }}/rpm"
+
+  tasks:
+    - name: Configure Kubernetes repository
+      become: true
+      ansible.builtin.yum_repository:
+        name: kubernetes
+        description: Kubernetes
+        baseurl: "{{ kubectl_repo_url }}/"
+        gpgkey: "{{ kubectl_repo_url }}/repodata/repomd.xml.key"
+        gpgcheck: true
+        enabled: true
+        state: present
+
+    - name: Install kubectl
+      become: true
+      ansible.builtin.dnf:
+        name: kubectl
+        state: present
+
+    - name: Configure kubectl shell environment
+      ansible.builtin.blockinfile:
+        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.bashrc"
+        marker: "# {mark} ANSIBLE MANAGED KUBECTL"
+        block: |
+          export KUBECONFIG="{{ k3s_local_kubeconfig }}"
+          alias k='kubectl'
+        create: true
+
