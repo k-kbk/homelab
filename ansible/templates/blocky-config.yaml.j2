@@ -42,6 +42,11 @@ customDNS:
 {% for hostname, address in ip.items() %}
     "{{ hostname }}.{{ blocky_internal_domain }}": "{{ ip['ops'] if hostname in caddy_proxy_targets else address }}"
 {% endfor %}
+{% for gateway, hosts in blocky_k3s_gateway_targets.items() %}
+{% for hostname in hosts %}
+    "{{ hostname }}.{{ blocky_internal_domain }}": "{{ ip[gateway] }}"
+{% endfor %}
+{% endfor %}
 
 log:
   level: "{{ blocky_log_level }}"
