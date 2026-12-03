@@ -6,7 +6,6 @@
 
 {% for target in caddy_proxy_targets %}
 {% set hostname = target ~ '.' ~ blocky_internal_domain %}
-
 http://{{ hostname }} {
 	bind {{ ip['ops'] }}
 	redir https://{{ hostname }}{uri} 308
@@ -14,6 +13,7 @@ http://{{ hostname }} {
 
 https://{{ hostname }} {
 	bind {{ ip['ops'] }}
+
 	tls {
 		dns cloudflare {env.CF_API_TOKEN}
 		resolvers 1.1.1.1
@@ -25,4 +25,5 @@ https://{{ hostname }} {
 		}
 	}
 }
+
 {% endfor %}

@@ -9,7 +9,7 @@ spec:
 
   infrastructure:
     annotations:
-      metallb.io/loadBalancerIPs: 172.30.1.252
+      metallb.io/loadBalancerIPs: "172.30.1.252"
 
   listeners:
     - name: http
@@ -21,4 +21,3 @@ spec:
           selector:
             matchLabels:
               gateway-access-private: "true"
-

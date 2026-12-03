@@ -13,7 +13,7 @@ spec:
   sources:
     - repoURL: https://metallb.github.io/metallb
       chart: metallb
-      targetRevision: 0.16.2
+      targetRevision: "0.16.2"
       helm:
         valueFiles:
           - $values/gitops/infrastructure/metallb/values.yaml
@@ -37,4 +37,3 @@ spec:
     managedNamespaceMetadata:
       labels:
         pod-security.kubernetes.io/enforce: privileged
-

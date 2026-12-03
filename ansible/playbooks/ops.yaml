@@ -41,4 +41,3 @@
         block: |
           source ~/.config/bash/completion.sh
         create: true
-
