@@ -76,7 +76,6 @@
       ansible.builtin.systemd_service:
         daemon_reload: true
 
-
 - name: Configure K3s server
   hosts: k3s_server
   become: true
@@ -133,7 +132,6 @@
       register: k3s_agent_token
       no_log: true
 
-
 - name: Configure K3s agents
   hosts: k3s_agent
   become: true
@@ -173,4 +171,3 @@
              if k3s_agent_config.changed
              and not k3s_agent_install.changed
              else 'started' }}
-

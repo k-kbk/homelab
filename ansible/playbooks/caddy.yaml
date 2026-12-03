@@ -21,8 +21,8 @@
           - -y
           - copr
           - enable
-          - '@caddy/caddy'
-        creates: '/etc/yum.repos.d/_copr:copr.fedorainfracloud.org:group_caddy:caddy.repo'
+          - "@caddy/caddy"
+        creates: /etc/yum.repos.d/_copr:copr.fedorainfracloud.org:group_caddy:caddy.repo
 
     - name: Install Caddy and OpenSSL
       ansible.builtin.dnf:
@@ -37,7 +37,7 @@
         dest: /etc/caddy/proxmox-ca.pem
         owner: root
         group: root
-        mode: '0644'
+        mode: "0644"
         validate: /usr/bin/openssl crl2pkcs7 -nocrl -certfile %s -out /dev/null
       notify: Reload Caddy
 
@@ -47,7 +47,7 @@
         dest: /etc/caddy/Caddyfile
         owner: root
         group: root
-        mode: '0644'
+        mode: "0644"
         validate: >-
           /usr/bin/caddy validate --adapter caddyfile --config %s
           --envfile /etc/caddy/cloudflare.env
@@ -59,7 +59,7 @@
         state: directory
         owner: root
         group: root
-        mode: '0755'
+        mode: "0755"
 
     - name: Configure the Caddy service environment
       ansible.builtin.copy:
@@ -71,7 +71,7 @@
           ExecStart=/usr/bin/caddy run --config /etc/caddy/Caddyfile
         owner: root
         group: root
-        mode: '0644'
+        mode: "0644"
       register: caddy_service_override
 
     - name: Enable and start Caddy
@@ -98,4 +98,3 @@
         name: caddy
         state: reloaded
       when: not caddy_service_override.changed
-

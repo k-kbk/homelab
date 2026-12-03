@@ -1,5 +1,6 @@
 # Managed by Ansible
 
+---
 node-name: "{{ inventory_hostname }}"
 node-ip: "{{ ip[inventory_hostname] }}"
 
@@ -20,4 +21,3 @@ tls-san:
 selinux: true
 
 write-kubeconfig-mode: "0600"
-

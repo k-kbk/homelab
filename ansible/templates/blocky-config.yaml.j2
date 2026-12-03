@@ -42,8 +42,8 @@ customDNS:
 {% for hostname, address in ip.items() %}
     {{ hostname }}.{{ blocky_internal_domain }}: {{ ip['ops'] if hostname in caddy_proxy_targets else address }}
 {% endfor %}
+
 log:
   level: {{ blocky_log_level }}
   format: text
   target: stdout
-
