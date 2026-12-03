@@ -105,4 +105,3 @@
       ansible.builtin.command:
         cmd: sysctl -p /etc/sysctl.d/99-tailscale.conf
       changed_when: true
-
