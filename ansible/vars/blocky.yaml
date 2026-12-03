@@ -33,3 +33,11 @@ blocky_blocklists:
 blocky_blocklist_refresh: 12h
 
 blocky_log_level: info
+
+blocky_k3s_gateway_targets:
+  public: []
+  private:
+    - argocd
+    - hubble
+    - grafana
+
