@@ -1,3 +1,3 @@
 # homelab
 
-Homelab with Proxmox VE.
+Homelab with Proxmox VE
