@@ -5,6 +5,7 @@ all:
       hosts:
         ops:
           ansible_host: "{{ ip['ops'] }}"
+          ansible_connection: local
 
     dns:
       hosts:

@@ -210,9 +210,9 @@
         wait_timeout: 300
 
     #
-    # ArgoCD
+    # Argo CD
     #
-    - name: Create ArgoCD namespace
+    - name: Create Argo CD namespace
       kubernetes.core.k8s:
         definition:
           apiVersion: v1
@@ -220,13 +220,13 @@
           metadata:
             name: argocd
 
-    - name: Download ArgoCD manifest
+    - name: Download Argo CD manifest
       ansible.builtin.get_url:
         url: "https://raw.githubusercontent.com/argoproj/argo-cd/{{ argocd_version }}/manifests/install.yaml"
         dest: "{{ bootstrap_cache_dir }}/argocd-{{ argocd_version }}.yaml"
         mode: "0644"
 
-    - name: Install ArgoCD
+    - name: Install Argo CD
       kubernetes.core.k8s:
         src: "{{ bootstrap_cache_dir }}/argocd-{{ argocd_version }}.yaml"
         namespace: argocd
@@ -234,7 +234,7 @@
           field_manager: ansible
           force_conflicts: true
 
-    - name: Wait for ArgoCD deployments
+    - name: Wait for Argo CD deployments
       kubernetes.core.k8s_info:
         api_version: apps/v1
         kind: Deployment
@@ -250,7 +250,7 @@
         - argocd-applicationset-controller
         - argocd-notifications-controller
 
-    - name: Wait for ArgoCD application controller
+    - name: Wait for Argo CD application controller
       kubernetes.core.k8s_info:
         api_version: apps/v1
         kind: StatefulSet

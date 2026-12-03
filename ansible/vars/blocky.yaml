@@ -40,4 +40,3 @@ blocky_k3s_gateway_targets:
     - argocd
     - hubble
     - grafana
-

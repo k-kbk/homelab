@@ -21,4 +21,3 @@ spec:
           selector:
             matchLabels:
               gateway-access-public: "true"
-
