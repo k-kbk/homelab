@@ -91,4 +91,3 @@
         name: blocky
         state: restarted
         daemon_reload: true
-

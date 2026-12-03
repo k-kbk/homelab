@@ -47,4 +47,3 @@ cilium_values:
   bpf:
     masquerade: true
     hostLegacyRouting: false
-

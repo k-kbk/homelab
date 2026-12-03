@@ -20,7 +20,6 @@
       register: k3s_kubeconfig_data
       no_log: true
 
-
 - name: Bootstrap Kubernetes platform
   hosts: localhost
   connection: local
@@ -68,7 +67,7 @@
         - "{{ k3s_local_kubeconfig | dirname }}"
         - "{{ bootstrap_cache_dir }}"
         - "{{ helm_install_dir }}"
-   
+
     - name: Configure local kubeconfig
       ansible.builtin.copy:
         dest: "{{ k3s_local_kubeconfig }}"
@@ -91,8 +90,8 @@
     #
     - name: Download Helm
       ansible.builtin.get_url:
-        url: https://get.helm.sh/helm-{{ helm_version }}-linux-amd64.tar.gz
-        checksum: sha256:https://get.helm.sh/helm-{{ helm_version }}-linux-amd64.tar.gz.sha256
+        url: "https://get.helm.sh/helm-{{ helm_version }}-linux-amd64.tar.gz"
+        checksum: "sha256:https://get.helm.sh/helm-{{ helm_version }}-linux-amd64.tar.gz.sha256"
         dest: "{{ bootstrap_cache_dir }}/helm-{{ helm_version }}-linux-amd64.tar.gz"
         mode: "0644"
 
@@ -132,9 +131,9 @@
       retries: 60
       delay: 5
 
-    #    
+    #
     # Gateway API CRDs
-    # 
+    #
     - name: Download Gateway API CRDs
       ansible.builtin.get_url:
         url: "https://github.com/kubernetes-sigs/gateway-api/releases/download/{{ gateway_api_version }}/standard-install.yaml"
@@ -278,11 +277,10 @@
           type: Established
           status: "True"
         wait_timeout: 120
-          
+
     #
     # GitOps
     #
     - name: Create root application
       kubernetes.core.k8s:
         src: "{{ playbook_dir }}/../../../gitops/root.yaml"
-

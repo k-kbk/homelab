@@ -8,22 +8,22 @@ upstreams:
   groups:
     default:
 {% for upstream in blocky_upstreams %}
-      - {{ upstream }}
+      - "{{ upstream }}"
 {% endfor %}
 
-  strategy: {{ blocky_upstream_strategy }}
-  timeout: {{ blocky_upstream_timeout }}
+  strategy: "{{ blocky_upstream_strategy }}"
+  timeout: "{{ blocky_upstream_timeout }}"
 
 bootstrapDns:
 {% for resolver in blocky_bootstrap_dns %}
-  - {{ resolver }}
+  - "{{ resolver }}"
 {% endfor %}
 
 blocking:
   denylists:
     ads:
 {% for url in blocky_blocklists %}
-      - {{ url }}
+      - "{{ url }}"
 {% endfor %}
 
   clientGroupsBlock:
@@ -33,17 +33,17 @@ blocking:
   blockType: zeroIP
 
   loading:
-    refreshPeriod: {{ blocky_blocklist_refresh }}
+    refreshPeriod: "{{ blocky_blocklist_refresh }}"
     strategy: blocking
 
 customDNS:
   customTTL: 1h
   mapping:
 {% for hostname, address in ip.items() %}
-    {{ hostname }}.{{ blocky_internal_domain }}: {{ ip['ops'] if hostname in caddy_proxy_targets else address }}
+    "{{ hostname }}.{{ blocky_internal_domain }}": "{{ ip['ops'] if hostname in caddy_proxy_targets else address }}"
 {% endfor %}
+
 log:
-  level: {{ blocky_log_level }}
+  level: "{{ blocky_log_level }}"
   format: text
   target: stdout
-

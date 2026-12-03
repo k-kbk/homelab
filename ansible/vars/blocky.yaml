@@ -17,20 +17,19 @@ blocky_dns_port: 53
 blocky_internal_domain: lab.bokyeom.com
 
 blocky_upstreams:
-  - "https://one.one.one.one/dns-query"
-  - "https://dns.quad9.net/dns-query"
+  - https://one.one.one.one/dns-query
+  - https://dns.quad9.net/dns-query
 
 blocky_upstream_strategy: strict
 blocky_upstream_timeout: 2s
 
 blocky_bootstrap_dns:
-  - "tcp+udp:1.1.1.1"
-  - "tcp+udp:9.9.9.9"
+  - tcp+udp:1.1.1.1
+  - tcp+udp:9.9.9.9
 
 blocky_blocklists:
-  - "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/multi.txt"
+  - https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/multi.txt
 
 blocky_blocklist_refresh: 12h
 
 blocky_log_level: info
-
