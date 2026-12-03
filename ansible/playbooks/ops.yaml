@@ -1,0 +1,44 @@
+---
+- name: Configure ops environment
+  hosts: localhost
+  connection: local
+  become: false
+
+  vars_files:
+    - ../vars/ops.yaml
+
+  tasks:
+    - name: Install required packages
+      become: true
+      ansible.builtin.dnf:
+        name: "{{ ops_packages }}"
+        state: present
+
+    - name: Install argcomplete for Ansible
+      community.general.pipx:
+        name: ansible
+        executable: /usr/bin/pipx
+        state: inject
+        inject_packages:
+          - argcomplete
+
+    - name: Create shell configuration directory
+      ansible.builtin.file:
+        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/bash"
+        state: directory
+        mode: "0755"
+
+    - name: Configure command completion
+      ansible.builtin.template:
+        src: ../templates/completion.sh.j2
+        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/bash/completion.sh"
+        mode: "0644"
+
+    - name: Configure shell environment
+      ansible.builtin.blockinfile:
+        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.bashrc"
+        marker: "# {mark} ANSIBLE MANAGED OPS"
+        block: |
+          source ~/.config/bash/completion.sh
+        create: true
+

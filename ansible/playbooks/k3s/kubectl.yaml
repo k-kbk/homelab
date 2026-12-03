@@ -36,5 +36,4 @@
         marker: "# {mark} ANSIBLE MANAGED KUBECTL"
         block: |
           export KUBECONFIG="{{ k3s_local_kubeconfig }}"
-          alias k='kubectl'
         create: true

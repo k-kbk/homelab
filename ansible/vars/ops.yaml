@@ -1,0 +1,29 @@
+---
+ops_packages:
+  - bash-completion
+  - python3-argcomplete
+  - bind-utils
+  - jq
+  - tree
+  - git
+  - vim
+  - tcpdump
+  - traceroute
+  - nmap-ncat
+
+ops_completion_commands:
+  - kubectl
+  - helm
+  - cilium
+  - hubble
+  - argocd
+
+ops_argcomplete_commands:
+  - ansible
+  - ansible-playbook
+  - ansible-vault
+  - ansible-inventory
+  - ansible-galaxy
+  - ansible-doc
+  - ansible-config
+

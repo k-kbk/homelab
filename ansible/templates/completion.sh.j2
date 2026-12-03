@@ -1,0 +1,29 @@
+# Managed by Ansible
+
+if [ -n "${BASH_VERSION:-}" ]; then
+    if ! declare -F _init_completion >/dev/null 2>&1; then
+        if [ -r /usr/share/bash-completion/bash_completion ]; then
+            source /usr/share/bash-completion/bash_completion
+        fi
+    fi
+
+{% for command in ops_completion_commands %}
+    if command -v {{ command }} >/dev/null 2>&1; then
+        source <({{ command }} completion bash)
+    fi
+
+{% endfor %}
+    if command -v kubectl >/dev/null 2>&1; then
+        alias k='kubectl'
+        complete -o default -F __start_kubectl k
+    fi
+
+    if command -v register-python-argcomplete >/dev/null 2>&1; then
+{% for command in ops_argcomplete_commands %}
+        if command -v {{ command }} >/dev/null 2>&1; then
+            eval "$(register-python-argcomplete {{ command }})"
+        fi
+{% endfor %}
+    fi
+fi
+
