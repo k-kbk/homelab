@@ -1,0 +1,24 @@
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: public
+
+spec:
+  gatewayClassName: cilium
+
+  infrastructure:
+    annotations:
+      metallb.io/loadBalancerIPs: 172.30.1.251
+
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              gateway-access-public: "true"
+
