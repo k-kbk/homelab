@@ -1,25 +1,17 @@
 ---
 all:
   children:
-    proxy:
+    infra:
       hosts:
         ops:
           ansible_host: "{{ ip['ops'] }}"
           ansible_connection: local
-
-    dns:
-      hosts:
-        dns-01:
-          ansible_host: "{{ ip['dns-01'] }}"
-        dns-02:
-          ansible_host: "{{ ip['dns-02'] }}"
-
-    vpn:
-      hosts:
-        vpn-01:
-          ansible_host: "{{ ip['vpn-01'] }}"
-        vpn-02:
-          ansible_host: "{{ ip['vpn-02'] }}"
+        proxy:
+          ansible_host: "{{ ip['proxy'] }}"
+        dns:
+          ansible_host: "{{ ip['dns'] }}"
+        vpn:
+          ansible_host: "{{ ip['vpn'] }}"
 
     k3s:
       children:
