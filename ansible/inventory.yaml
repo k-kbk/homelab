@@ -7,15 +7,15 @@ all:
           ansible_host: "{{ ip['ops'] }}"
           ansible_connection: local
 
-    dns:
+    blocky:
       hosts:
-        dns-01:
-          ansible_host: "{{ ip['dns-01'] }}"
+        dns:
+          ansible_host: "{{ ip['dns'] }}"
 
-    vpn:
+    tailscale:
       hosts:
-        vpn-01:
-          ansible_host: "{{ ip['vpn-01'] }}"
+        tailscale-router:
+          ansible_host: "{{ ip['tailscale-router'] }}"
 
     k3s:
       children:

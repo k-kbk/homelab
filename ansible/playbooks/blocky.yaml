@@ -1,6 +1,6 @@
 ---
 - name: Install and configure Blocky DNS
-  hosts: dns
+  hosts: blocky
   become: true
 
   vars_files:

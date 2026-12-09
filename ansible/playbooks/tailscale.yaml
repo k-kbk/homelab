@@ -1,6 +1,6 @@
 ---
 - name: Configure the Tailscale subnet router
-  hosts: vpn
+  hosts: tailscale
   become: true
 
   vars_files:
@@ -79,11 +79,12 @@
         - (tailscale_status.stdout | default('{}', true) | from_json).BackendState | default('') != 'Running'
       no_log: true
 
-    - name: Configure subnet route
+    - name: Configure the router hostname and subnet route
       ansible.builtin.command:
         argv:
           - tailscale
           - set
+          - "--hostname={{ inventory_hostname }}"
           - "--advertise-routes={{ ip_subnet }}"
           - "--accept-dns={{ tailscale_accept_dns | lower }}"
           - "--accept-routes={{ tailscale_accept_routes | lower }}"
