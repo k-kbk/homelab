@@ -14,8 +14,8 @@ all:
 
     tailscale:
       hosts:
-        tailscale-router:
-          ansible_host: "{{ ip['tailscale-router'] }}"
+        vpn:
+          ansible_host: "{{ ip['vpn'] }}"
 
     k3s:
       children:
