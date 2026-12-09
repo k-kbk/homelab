@@ -2,3 +2,10 @@
 caddy_proxmox_hostname: "pve.{{ blocky_internal_domain }}"
 caddy_proxmox_address: "{{ ip['pve'] }}"
 caddy_proxmox_ca_src: /etc/pki/tls/certs/proxmox-ca.pem
+
+caddy_binary: /usr/local/bin/caddy-cloudflare
+caddy_download_architectures:
+  x86_64: amd64
+  aarch64: arm64
+caddy_download_url: >-
+  https://caddyserver.com/api/download?os=linux&arch={{ caddy_download_architectures[ansible_facts.architecture] }}&p=github.com/caddy-dns/cloudflare@v0.2.4

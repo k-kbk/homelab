@@ -31,6 +31,26 @@
           - openssl
         state: present
 
+    - name: Install the Caddy build with Cloudflare DNS support
+      ansible.builtin.get_url:
+        url: "{{ caddy_download_url }}"
+        dest: "{{ caddy_binary }}"
+        owner: root
+        group: root
+        mode: "0755"
+        timeout: 120
+      register: caddy_binary_install
+
+    - name: Verify the Cloudflare DNS module is available
+      ansible.builtin.command:
+        argv:
+          - "{{ caddy_binary }}"
+          - list-modules
+      register: caddy_modules
+      changed_when: false
+      failed_when: caddy_modules.rc != 0 or 'dns.providers.cloudflare' not in caddy_modules.stdout_lines
+      when: not ansible_check_mode
+
     - name: Install the Proxmox CA bundle
       ansible.builtin.copy:
         src: "{{ caddy_proxmox_ca_src }}"
@@ -49,7 +69,7 @@
         group: root
         mode: "0644"
         validate: >-
-          /usr/bin/caddy validate --adapter caddyfile --config %s
+          {{ caddy_binary }} validate --adapter caddyfile --config %s
           --envfile /etc/caddy/cloudflare.env
       notify: Reload Caddy
 
@@ -68,7 +88,9 @@
           [Service]
           EnvironmentFile=/etc/caddy/cloudflare.env
           ExecStart=
-          ExecStart=/usr/bin/caddy run --config /etc/caddy/Caddyfile
+          ExecStart={{ caddy_binary }} run --config /etc/caddy/Caddyfile
+          ExecReload=
+          ExecReload={{ caddy_binary }} reload --config /etc/caddy/Caddyfile --force
         owner: root
         group: root
         mode: "0644"
@@ -79,7 +101,7 @@
         name: caddy
         daemon_reload: true
         enabled: true
-        state: "{{ 'restarted' if caddy_service_override.changed else 'started' }}"
+        state: "{{ 'restarted' if caddy_binary_install.changed or caddy_service_override.changed else 'started' }}"
 
     - name: Gather service facts
       ansible.builtin.service_facts:
@@ -101,4 +123,4 @@
       ansible.builtin.systemd_service:
         name: caddy
         state: reloaded
-      when: not caddy_service_override.changed
+      when: not (caddy_binary_install.changed or caddy_service_override.changed)
