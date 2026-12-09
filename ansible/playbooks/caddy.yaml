@@ -1,6 +1,6 @@
 ---
 - name: Configure Caddy reverse proxy
-  hosts: proxy
+  hosts: ops
   become: true
 
   vars_files:

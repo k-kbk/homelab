@@ -1,6 +1,6 @@
 ---
 - name: Configure the Tailscale subnet router
-  hosts: tailscale
+  hosts: vpn
   become: true
 
   vars_files:
