@@ -39,8 +39,8 @@ blocking:
 customDNS:
   customTTL: 1h
   mapping:
-    "{{ caddy_proxmox_hostname }}": "{{ ip['ops'] }}"
-{% for hostname in groups['proxy'] + groups['blocky'] + groups['tailscale'] %}
+    "{{ caddy_proxmox_hostname }}": "{{ ip['proxy'] }}"
+{% for hostname in groups['infra'] %}
     "{{ hostname }}.{{ blocky_internal_domain }}": "{{ ip[hostname] }}"
 {% endfor %}
 

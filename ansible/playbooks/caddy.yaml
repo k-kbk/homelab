@@ -1,6 +1,6 @@
 ---
 - name: Configure Caddy reverse proxy
-  hosts: ops
+  hosts: proxy
   become: true
 
   vars_files:
@@ -81,6 +81,9 @@
         enabled: true
         state: "{{ 'restarted' if caddy_service_override.changed else 'started' }}"
 
+    - name: Gather service facts
+      ansible.builtin.service_facts:
+
     - name: Allow HTTP and HTTPS for Caddy
       ansible.posix.firewalld:
         zone: public
@@ -91,6 +94,7 @@
       loop:
         - http
         - https
+      when: ansible_facts.services.get('firewalld.service', {}).get('state') == 'running'
 
   handlers:
     - name: Reload Caddy

@@ -1,21 +1,24 @@
 ---
 all:
   children:
-    proxy:
+    infra:
       hosts:
         ops:
           ansible_host: "{{ ip['ops'] }}"
           ansible_connection: local
+        proxy:
+          ansible_host: "{{ ip['proxy'] }}"
 
-    blocky:
-      hosts:
-        dns:
-          ansible_host: "{{ ip['dns'] }}"
+      children:
+        blocky:
+          hosts:
+            dns:
+              ansible_host: "{{ ip['dns'] }}"
 
-    tailscale:
-      hosts:
-        vpn:
-          ansible_host: "{{ ip['vpn'] }}"
+        tailscale:
+          hosts:
+            vpn:
+              ansible_host: "{{ ip['vpn'] }}"
 
     k3s:
       children:

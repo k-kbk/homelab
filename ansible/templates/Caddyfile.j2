@@ -4,12 +4,12 @@
 }
 
 http://{{ caddy_proxmox_hostname }} {
-	bind {{ ip['ops'] }}
+	bind {{ ip['proxy'] }}
 	redir https://{{ caddy_proxmox_hostname }}{uri} 308
 }
 
 https://{{ caddy_proxmox_hostname }} {
-	bind {{ ip['ops'] }}
+	bind {{ ip['proxy'] }}
 
 	tls {
 		dns cloudflare {env.CF_API_TOKEN}
