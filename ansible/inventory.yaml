@@ -8,17 +8,10 @@ all:
           ansible_connection: local
         proxy:
           ansible_host: "{{ ip['proxy'] }}"
-
-      children:
-        blocky:
-          hosts:
-            dns:
-              ansible_host: "{{ ip['dns'] }}"
-
-        tailscale:
-          hosts:
-            vpn:
-              ansible_host: "{{ ip['vpn'] }}"
+        dns:
+          ansible_host: "{{ ip['dns'] }}"
+        vpn:
+          ansible_host: "{{ ip['vpn'] }}"
 
     k3s:
       children:

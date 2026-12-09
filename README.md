@@ -9,7 +9,7 @@ Single-node Proxmox VE homelab. The Proxmox host is `pve.lab.bokyeom.com`.
 | `dns` | LXC | Blocky DNS |
 | `vpn` | LXC | Tailscale subnet router |
 
-Blocky resolves `pve.lab.bokyeom.com` to `proxy` so browsers reach Caddy. Caddy connects to the Proxmox address from Ansible Vault on port 8006 and verifies the upstream certificate for `pve.lab.bokyeom.com`.
+The Caddy, Blocky, and Tailscale playbooks target `proxy`, `dns`, and `vpn` respectively. Caddy serves `pve.lab.bokyeom.com` as its only hostname, and Blocky resolves it to `proxy`. Caddy connects to the Proxmox address from Ansible Vault on port 8006 and verifies the upstream certificate for `pve.lab.bokyeom.com`.
 
 ## Apply the infrastructure playbooks
 
