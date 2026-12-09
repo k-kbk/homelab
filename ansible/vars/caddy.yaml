@@ -1,6 +1,4 @@
 ---
-caddy_proxy_targets:
-  - pve1
-  - pve2
-
+caddy_proxmox_hostname: "pve.{{ blocky_internal_domain }}"
+caddy_proxmox_address: "{{ ip['pve'] }}"
 caddy_proxmox_ca_src: /etc/pki/tls/certs/proxmox-ca.pem

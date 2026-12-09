@@ -1,5 +1,5 @@
 ---
-- name: Configure Tailscale subnet routers
+- name: Configure the Tailscale subnet router
   hosts: vpn
   become: true
 

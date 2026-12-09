@@ -1,17 +1,14 @@
 # Managed by Ansible
-
 {
 	auto_https disable_redirects
 }
 
-{% for target in caddy_proxy_targets %}
-{% set hostname = target ~ '.' ~ blocky_internal_domain %}
-http://{{ hostname }} {
+http://{{ caddy_proxmox_hostname }} {
 	bind {{ ip['ops'] }}
-	redir https://{{ hostname }}{uri} 308
+	redir https://{{ caddy_proxmox_hostname }}{uri} 308
 }
 
-https://{{ hostname }} {
+https://{{ caddy_proxmox_hostname }} {
 	bind {{ ip['ops'] }}
 
 	tls {
@@ -19,11 +16,10 @@ https://{{ hostname }} {
 		resolvers 1.1.1.1
 	}
 
-	reverse_proxy https://{{ ip[target] }}:8006 {
+	reverse_proxy https://{{ caddy_proxmox_address }}:8006 {
 		transport http {
 			tls_trust_pool file /etc/caddy/proxmox-ca.pem
+			tls_server_name {{ caddy_proxmox_hostname }}
 		}
 	}
 }
-
-{% endfor %}
