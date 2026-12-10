@@ -1,0 +1,29 @@
+# Managed by Ansible
+
+(tls_cloudflare) {
+    tls {
+        dns cloudflare {env.CF_API_TOKEN}
+        resolvers 1.1.1.1
+    }
+}
+
+{% for site in caddy_sites %}
+{{ site.name }}.{{ internal_domain }} {
+    import tls_cloudflare
+
+{% if site.private_ca | default(false) or site.tls_server_name is defined %}
+    reverse_proxy {{ site.upstream }} {
+        transport http {
+{% if site.private_ca | default(false) %}
+            tls_trust_pool file /etc/caddy/homelab-ca.pem
+{% endif %}
+            tls_server_name {{ site.tls_server_name | default(site.name ~ '.' ~ internal_domain) }}
+        }
+    }
+{% else %}
+    reverse_proxy {{ site.upstream }}
+{% endif %}
+}
+
+{% endfor %}
+
