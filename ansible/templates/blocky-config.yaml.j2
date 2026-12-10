@@ -1,0 +1,41 @@
+# Managed by Ansible
+---
+ports:
+  dns: 53
+
+upstreams:
+  groups:
+    default:
+{% for upstream in blocky_upstreams %}
+      - "{{ upstream }}"
+{% endfor %}
+  strategy: strict
+  timeout: 2s
+
+bootstrapDns:
+{% for resolver in blocky_bootstrap_dns %}
+  - "{{ resolver }}"
+{% endfor %}
+
+blocking:
+  denylists:
+    ads:
+{% for url in blocky_blocklists %}
+      - "{{ url }}"
+{% endfor %}
+  clientGroupsBlock:
+    default:
+      - ads
+  blockType: zeroIP
+  loading:
+    refreshPeriod: 12h
+    strategy: blocking
+
+customDNS:
+  customTTL: 1h
+  mapping:
+    "pve.{{ blocky_internal_domain }}": "{{ ip['proxy'] }}"
+{% for hostname in groups['homelab'] %}
+    "{{ hostname }}.{{ blocky_internal_domain }}": "{{ ip[hostname] }}"
+{% endfor %}
+
