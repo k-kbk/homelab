@@ -1,5 +1,5 @@
-# Managed by Ansible
 ---
+# Managed by Ansible
 ports:
   dns: 53
 
@@ -7,21 +7,21 @@ upstreams:
   groups:
     default:
 {% for upstream in blocky_upstreams %}
-      - "{{ upstream }}"
+      - {{ upstream }}
 {% endfor %}
   strategy: strict
   timeout: 2s
 
 bootstrapDns:
 {% for resolver in blocky_bootstrap_dns %}
-  - "{{ resolver }}"
+  - {{ resolver }}
 {% endfor %}
 
 blocking:
   denylists:
     ads:
 {% for url in blocky_blocklists %}
-      - "{{ url }}"
+      - {{ url }}
 {% endfor %}
   clientGroupsBlock:
     default:
@@ -41,4 +41,3 @@ customDNS:
 {% for site in hostvars['proxy']['caddy_sites'] %}
     "{{ site.name }}.{{ internal_domain }}": "{{ ip['proxy'] }}"
 {% endfor %}
-

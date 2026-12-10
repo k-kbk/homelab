@@ -1,5 +1,5 @@
 ---
-- name: Configure the Tailscale subnet router
+- name: Configure Tailscale subnet router
   hosts: vpn
   become: true
 
@@ -59,7 +59,7 @@
         that:
           - forwarding_status.stdout == '1'
 
-    - name: Enable Tailscale service
+    - name: Enable and start Tailscale
       ansible.builtin.systemd_service:
         name: tailscaled
         enabled: true
@@ -77,11 +77,11 @@
         argv:
           - tailscale
           - up
-          - "--auth-key={{ tailscale_auth_key }}"
-          - "--hostname={{ inventory_hostname }}"
-          - "--advertise-routes={{ ip_subnet }}"
-          - "--accept-dns={{ tailscale_accept_dns | lower }}"
-          - "--accept-routes={{ tailscale_accept_routes | lower }}"
+          - --auth-key={{ tailscale_auth_key }}
+          - --hostname={{ inventory_hostname }}
+          - --advertise-routes={{ ip_subnet }}
+          - --accept-dns={{ tailscale_accept_dns | lower }}
+          - --accept-routes={{ tailscale_accept_routes | lower }}
       when:
         - (tailscale_status.stdout | from_json).BackendState != 'Running'
       no_log: true
@@ -91,14 +91,13 @@
         argv:
           - tailscale
           - set
-          - "--hostname={{ inventory_hostname }}"
-          - "--advertise-routes={{ ip_subnet }}"
-          - "--accept-dns={{ tailscale_accept_dns | lower }}"
-          - "--accept-routes={{ tailscale_accept_routes | lower }}"
+          - --hostname={{ inventory_hostname }}
+          - --advertise-routes={{ ip_subnet }}
+          - --accept-dns={{ tailscale_accept_dns | lower }}
+          - --accept-routes={{ tailscale_accept_routes | lower }}
 
   handlers:
     - name: Apply sysctl
       ansible.builtin.command:
         cmd: sysctl -p /etc/sysctl.d/99-tailscale.conf
       changed_when: true
-
