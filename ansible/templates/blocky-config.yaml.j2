@@ -34,8 +34,11 @@ blocking:
 customDNS:
   customTTL: 1h
   mapping:
-    "pve.{{ blocky_internal_domain }}": "{{ ip['proxy'] }}"
-{% for hostname in groups['homelab'] %}
-    "{{ hostname }}.{{ blocky_internal_domain }}": "{{ ip[hostname] }}"
+{% set proxy_names = hostvars['proxy']['caddy_sites'] | map(attribute='name') | list %}
+{% for hostname in groups['homelab'] if hostname not in proxy_names %}
+    "{{ hostname }}.{{ internal_domain }}": "{{ ip[hostname] }}"
+{% endfor %}
+{% for site in hostvars['proxy']['caddy_sites'] %}
+    "{{ site.name }}.{{ internal_domain }}": "{{ ip['proxy'] }}"
 {% endfor %}
 

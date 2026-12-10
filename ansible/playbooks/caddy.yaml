@@ -1,0 +1,111 @@
+---
+- name: Configure Caddy reverse proxy
+  hosts: proxy
+  become: true
+
+  tasks:
+    - name: Install DNF COPR plugin
+      ansible.builtin.dnf:
+        name: dnf-plugins-core
+        state: present
+
+    - name: Enable Caddy repository
+      ansible.builtin.command:
+        cmd: dnf -y copr enable @caddy/caddy
+        creates: /etc/yum.repos.d/_copr:copr.fedorainfracloud.org:group_caddy:caddy.repo
+
+    - name: Install Caddy
+      ansible.builtin.dnf:
+        name: caddy
+        state: present
+
+    - name: Download Caddy with Cloudflare module
+      ansible.builtin.get_url:
+        url: "{{ caddy_download_url }}"
+        dest: "/usr/local/bin/caddy-{{ caddy_version }}"
+        owner: root
+        group: root
+        mode: "0755"
+      notify: Restart Caddy
+
+    - name: Link Caddy binary
+      ansible.builtin.file:
+        src: "/usr/local/bin/caddy-{{ caddy_version }}"
+        dest: /usr/local/bin/caddy
+        state: link
+      notify: Restart Caddy
+
+    - name: Install CA bundle
+      ansible.builtin.copy:
+        src: "{{ caddy_ca_src }}"
+        dest: /etc/caddy/homelab-ca.pem
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart Caddy
+
+    - name: Configure Cloudflare credentials
+      ansible.builtin.copy:
+        content: |
+          CF_API_TOKEN={{ cloudflare_api_token }}
+        dest: /etc/caddy/cloudflare.env
+        owner: root
+        group: root
+        mode: "0600"
+      no_log: true
+      diff: false
+      notify: Restart Caddy
+
+    - name: Create systemd drop-in directory
+      ansible.builtin.file:
+        path: /etc/systemd/system/caddy.service.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Configure Caddy service
+      ansible.builtin.copy:
+        content: |
+          [Service]
+          EnvironmentFile=/etc/caddy/cloudflare.env
+
+          ExecStart=
+          ExecStart=/usr/local/bin/caddy run --config /etc/caddy/Caddyfile
+
+          ExecReload=
+          ExecReload=/usr/local/bin/caddy reload --config /etc/caddy/Caddyfile --force
+        dest: /etc/systemd/system/caddy.service.d/override.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart Caddy
+
+    - name: Configure Caddy
+      ansible.builtin.template:
+        src: ../templates/Caddyfile.j2
+        dest: /etc/caddy/Caddyfile
+        owner: root
+        group: root
+        mode: "0644"
+        validate: >-
+          /usr/local/bin/caddy validate
+          --adapter caddyfile
+          --config %s
+          --envfile /etc/caddy/cloudflare.env
+      notify: Restart Caddy
+
+    - name: Enable and start Caddy
+      ansible.builtin.systemd_service:
+        name: caddy
+        enabled: true
+        state: started
+        daemon_reload: true
+
+  handlers:
+    - name: Restart Caddy
+      ansible.builtin.systemd_service:
+        name: caddy
+        state: restarted
+        daemon_reload: true
+

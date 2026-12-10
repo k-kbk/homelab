@@ -1,0 +1,13 @@
+---
+caddy_version: v2.10.2
+
+caddy_download_url: >-
+  https://caddyserver.com/api/download?os=linux&arch=amd64&version={{ caddy_version }}&p=github.com%2Fcaddy-dns%2Fcloudflare
+
+caddy_ca_src: "{{ lookup('ansible.builtin.env', 'HOME') }}/.ansible/certs/homelab-ca.pem"
+
+caddy_sites:
+  - name: pve
+    upstream: "https://{{ ip['pve'] }}:8006"
+    private_ca: true
+
