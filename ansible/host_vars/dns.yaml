@@ -1,0 +1,20 @@
+---
+blocky_version: v0.37.0
+blocky_arch: Linux_x86_64
+
+blocky_release_url: "https://github.com/0xERR0R/blocky/releases/download/{{ blocky_version }}"
+blocky_archive: "blocky_{{ blocky_version }}_{{ blocky_arch }}.tar.gz"
+
+blocky_internal_domain: lab.bokyeom.com
+
+blocky_upstreams:
+  - https://one.one.one.one/dns-query
+  - https://dns.quad9.net/dns-query
+
+blocky_bootstrap_dns:
+  - tcp+udp:1.1.1.1
+  - tcp+udp:9.9.9.9
+
+blocky_blocklists:
+  - https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/multi.txt
+
