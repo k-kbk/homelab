@@ -22,7 +22,7 @@
     - name: Download Caddy with Cloudflare module
       ansible.builtin.get_url:
         url: "{{ caddy_download_url }}"
-        dest: /usr/local/bin/caddy-{{ caddy_version }}
+        dest: "/usr/local/bin/caddy-{{ caddy_version }}"
         owner: root
         group: root
         mode: "0755"
@@ -30,7 +30,7 @@
 
     - name: Link Caddy binary
       ansible.builtin.file:
-        src: /usr/local/bin/caddy-{{ caddy_version }}
+        src: "/usr/local/bin/caddy-{{ caddy_version }}"
         dest: /usr/local/bin/caddy
         state: link
       notify: Restart Caddy

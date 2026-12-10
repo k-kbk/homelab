@@ -8,5 +8,5 @@ caddy_ca_src: "{{ lookup('ansible.builtin.env', 'HOME') }}/.ansible/certs/homela
 
 caddy_sites:
   - name: pve
-    upstream: https://{{ ip['pve'] }}:8006
+    upstream: "https://{{ ip['pve'] }}:8006"
     private_ca: true

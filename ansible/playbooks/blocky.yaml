@@ -38,13 +38,13 @@
     - name: Download Blocky
       ansible.builtin.get_url:
         url: "{{ blocky_release_url }}/{{ blocky_archive }}"
-        dest: /tmp/{{ blocky_archive }}
-        checksum: sha256:{{ blocky_release_url }}/blocky_checksums.txt
+        dest: "/tmp/{{ blocky_archive }}"
+        checksum: "sha256:{{ blocky_release_url }}/blocky_checksums.txt"
         mode: "0644"
 
     - name: Install Blocky
       ansible.builtin.unarchive:
-        src: /tmp/{{ blocky_archive }}
+        src: "/tmp/{{ blocky_archive }}"
         dest: /usr/local/bin
         remote_src: true
         include:

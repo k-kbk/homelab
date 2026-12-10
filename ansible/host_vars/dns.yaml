@@ -2,8 +2,8 @@
 blocky_version: v0.37.0
 blocky_arch: Linux_x86_64
 
-blocky_release_url: https://github.com/0xERR0R/blocky/releases/download/{{ blocky_version }}
-blocky_archive: blocky_{{ blocky_version }}_{{ blocky_arch }}.tar.gz
+blocky_release_url: "https://github.com/0xERR0R/blocky/releases/download/{{ blocky_version }}"
+blocky_archive: "blocky_{{ blocky_version }}_{{ blocky_arch }}.tar.gz"
 
 blocky_upstreams:
   - https://one.one.one.one/dns-query

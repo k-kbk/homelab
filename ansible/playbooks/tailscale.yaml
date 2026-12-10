@@ -77,11 +77,11 @@
         argv:
           - tailscale
           - up
-          - --auth-key={{ tailscale_auth_key }}
-          - --hostname={{ inventory_hostname }}
-          - --advertise-routes={{ ip_subnet }}
-          - --accept-dns={{ tailscale_accept_dns | lower }}
-          - --accept-routes={{ tailscale_accept_routes | lower }}
+          - "--auth-key={{ tailscale_auth_key }}"
+          - "--hostname={{ inventory_hostname }}"
+          - "--advertise-routes={{ ip_subnet }}"
+          - "--accept-dns={{ tailscale_accept_dns | lower }}"
+          - "--accept-routes={{ tailscale_accept_routes | lower }}"
       when:
         - (tailscale_status.stdout | from_json).BackendState != 'Running'
       no_log: true
@@ -91,10 +91,10 @@
         argv:
           - tailscale
           - set
-          - --hostname={{ inventory_hostname }}
-          - --advertise-routes={{ ip_subnet }}
-          - --accept-dns={{ tailscale_accept_dns | lower }}
-          - --accept-routes={{ tailscale_accept_routes | lower }}
+          - "--hostname={{ inventory_hostname }}"
+          - "--advertise-routes={{ ip_subnet }}"
+          - "--accept-dns={{ tailscale_accept_dns | lower }}"
+          - "--accept-routes={{ tailscale_accept_routes | lower }}"
 
   handlers:
     - name: Apply sysctl
