@@ -7,21 +7,21 @@ upstreams:
   groups:
     default:
 {% for upstream in blocky_upstreams %}
-      - {{ upstream }}
+      - "{{ upstream }}"
 {% endfor %}
   strategy: strict
   timeout: 2s
 
 bootstrapDns:
 {% for resolver in blocky_bootstrap_dns %}
-  - {{ resolver }}
+  - "{{ resolver }}"
 {% endfor %}
 
 blocking:
   denylists:
     ads:
 {% for url in blocky_blocklists %}
-      - {{ url }}
+      - "{{ url }}"
 {% endfor %}
   clientGroupsBlock:
     default:
