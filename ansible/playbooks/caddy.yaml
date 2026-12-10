@@ -108,4 +108,3 @@
         name: caddy
         state: restarted
         daemon_reload: true
-

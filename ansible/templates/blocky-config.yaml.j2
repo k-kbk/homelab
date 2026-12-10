@@ -1,5 +1,5 @@
-# Managed by Ansible
 ---
+# Managed by Ansible
 ports:
   dns: 53
 
@@ -41,4 +41,3 @@ customDNS:
 {% for site in hostvars['proxy']['caddy_sites'] %}
     "{{ site.name }}.{{ internal_domain }}": "{{ ip['proxy'] }}"
 {% endfor %}
-

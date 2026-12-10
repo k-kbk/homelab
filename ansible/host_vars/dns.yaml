@@ -15,4 +15,3 @@ blocky_bootstrap_dns:
 
 blocky_blocklists:
   - https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/multi.txt
-

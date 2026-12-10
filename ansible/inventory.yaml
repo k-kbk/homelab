@@ -12,4 +12,3 @@ all:
           ansible_host: "{{ ip['dns'] }}"
         vpn:
           ansible_host: "{{ ip['vpn'] }}"
-

@@ -1,5 +1,5 @@
 ---
-- name: Configure the Tailscale subnet router
+- name: Configure Tailscale subnet router
   hosts: vpn
   become: true
 
@@ -59,7 +59,7 @@
         that:
           - forwarding_status.stdout == '1'
 
-    - name: Enable Tailscale service
+    - name: Enable and start Tailscale
       ansible.builtin.systemd_service:
         name: tailscaled
         enabled: true
@@ -101,4 +101,3 @@
       ansible.builtin.command:
         cmd: sysctl -p /etc/sysctl.d/99-tailscale.conf
       changed_when: true
-

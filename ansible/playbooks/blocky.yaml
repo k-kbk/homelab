@@ -1,5 +1,5 @@
 ---
-- name: Install and configure Blocky DNS
+- name: Configure Blocky DNS
   hosts: dns
   become: true
 
@@ -84,4 +84,3 @@
         name: blocky
         state: restarted
         daemon_reload: true
-
