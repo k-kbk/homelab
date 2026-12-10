@@ -1,6 +1,0 @@
----
-- name: Provision K3s cluster
-  ansible.builtin.import_playbook: provision.yaml
-
-- name: Bootstrap Kubernetes platform
-  ansible.builtin.import_playbook: bootstrap.yaml

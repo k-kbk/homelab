@@ -1,7 +1,7 @@
 ---
 all:
   children:
-    infra:
+    homelab:
       hosts:
         ops:
           ansible_host: "{{ ip['ops'] }}"
@@ -13,14 +13,3 @@ all:
         vpn:
           ansible_host: "{{ ip['vpn'] }}"
 
-    k3s:
-      children:
-        k3s_server:
-          hosts:
-            k3s-01:
-              ansible_host: "{{ ip['k3s-01'] }}"
-
-        k3s_agent:
-          hosts:
-            k3s-02:
-              ansible_host: "{{ ip['k3s-02'] }}"
